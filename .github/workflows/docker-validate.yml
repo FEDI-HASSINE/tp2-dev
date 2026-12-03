@@ -1,0 +1,27 @@
+name: Validation Docker TP4
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: 2. Construire l'image Docker
+        run: docker build -t fedihssin/tp4 .
+
+      - name: 3. Exécuter les tests Pytest dans le conteneur
+        run: docker run --rm fedihssin/tp4 pytest
+
+      - name: 4. Lancer le conteneur et valider avec curl
+        run: |
+          docker run -d --name fastapi_ci -p 8000:8000 fedihssin/tp4
+          sleep 3
+          curl -f http://localhost:8000
+          curl -f -H "api-key: mysecretkey" http://localhost:8000/secure
+          docker stop fastapi_ci
